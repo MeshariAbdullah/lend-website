@@ -25,5 +25,14 @@ export const siteUrl = (
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.lend.sa"
 ).replace(/\/$/, "");
 
-/** Merchant portal (business login). Opened in the same tab. */
+/**
+ * Production application and portal origins. Everything below opens in the
+ * same tab. The internal staging host is never linked from here.
+ */
+export const appUrl = "https://app.lend.sa";
+/** Unified entry for customers and merchants: the app's root routes each signed-in role to its home and signed-out visitors to the welcome screen. */
+export const appLoginUrl = `${appUrl}/`;
+/** Customer registration (verified route in the application: /auth/register). */
+export const appRegisterUrl = `${appUrl}/auth/register`;
+/** Dedicated merchant portal (root → /merchant/welcome). */
 export const merchantPortalUrl = "https://business.lend.sa";

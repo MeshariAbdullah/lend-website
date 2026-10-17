@@ -103,7 +103,7 @@ export type SiteContent = {
     switchLabel: string;
     switchTo: string;
     cta: string;
-    merchantLogin: string;
+    login: string;
     openMenu: string;
     closeMenu: string;
     skip: string;
@@ -113,6 +113,8 @@ export type SiteContent = {
     supporting: string;
     primaryCta: string;
     secondaryCta: string;
+    getStarted: string;
+    webAccess: string;
     points: string[];
     screenLabel: string;
   };
@@ -143,6 +145,8 @@ export type SiteContent = {
     title: string;
     intro: string;
     benefits: Item[];
+    cta: string;
+    ctaNote: string;
   };
   business: {
     eyebrow: string;
@@ -191,6 +195,8 @@ export type SiteContent = {
     privacy: string;
     terms: string;
     contact: string;
+    login: string;
+    merchantPortal: string;
     copyright: string;
     madeIn: string;
   };

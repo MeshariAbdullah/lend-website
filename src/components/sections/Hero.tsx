@@ -1,6 +1,6 @@
 import type { SiteContent } from "@/content";
 import type { Locale } from "@/lib/i18n";
-import { localeHref } from "@/lib/i18n";
+import { appRegisterUrl, localeHref } from "@/lib/i18n";
 import { Icon } from "../Icon";
 import { LogoMark } from "../Logo";
 import { OfferScreen } from "../mockups/OfferScreen";
@@ -31,10 +31,13 @@ export function Hero({ c, locale }: { c: SiteContent; locale: Locale }) {
                 <span className="text-green">{c.brand.tagline2}</span>
               </h1>
               <p className="mt-6 max-w-[560px] text-[1.0625rem] leading-body text-on-navy-muted sm:text-lg">{c.hero.supporting}</p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                <ButtonLink href={appRegisterUrl} variant="green" size="lg">
+                  {c.hero.getStarted}
+                  <Icon name="arrow" size={18} mirror />
+                </ButtonLink>
                 <ButtonLink href={`${localeHref(locale)}#how`} variant="onDark" size="lg">
                   {c.hero.primaryCta}
-                  <Icon name="arrow" size={18} mirror />
                 </ButtonLink>
                 <ButtonLink
                   href={`${localeHref(locale)}#business`}
@@ -45,6 +48,7 @@ export function Hero({ c, locale }: { c: SiteContent; locale: Locale }) {
                   {c.hero.secondaryCta}
                 </ButtonLink>
               </div>
+              <p className="mt-4 text-[15px] text-on-navy-muted">{c.hero.webAccess}</p>
               <ul className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-x-7">
                 {c.hero.points.map((p) => (
                   <li key={p} className="flex items-center gap-2.5 text-[15px] text-white/90">

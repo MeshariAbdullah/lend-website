@@ -1,7 +1,8 @@
 import type { SiteContent } from "@/content";
 import { Icon } from "../Icon";
 import { ApprovedCard } from "../mockups/ApprovedCard";
-import { Container, SectionHeading } from "../ui";
+import { appRegisterUrl } from "@/lib/i18n";
+import { ButtonLink, Container, SectionHeading } from "../ui";
 
 export function ForCustomers({ c }: { c: SiteContent }) {
   return (
@@ -21,6 +22,13 @@ export function ForCustomers({ c }: { c: SiteContent }) {
                 </li>
               ))}
             </ul>
+            <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <ButtonLink href={appRegisterUrl} variant="primary" size="lg">
+                {c.customers.cta}
+                <Icon name="arrow" size={18} mirror />
+              </ButtonLink>
+              <p className="text-[15px] text-ink-muted">{c.customers.ctaNote}</p>
+            </div>
           </div>
           <div className="mx-auto w-full max-w-[380px] lg:sticky lg:top-28">
             <ApprovedCard c={c} />

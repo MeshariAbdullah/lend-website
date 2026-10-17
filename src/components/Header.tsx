@@ -41,8 +41,8 @@ type Props = {
   homeHref: string;
   links: NavLink[];
   cta: NavLink;
-  /** External merchant portal link; opens in the same tab. */
-  merchantLogin: NavLink;
+  /** Unified login for customers and merchants (production app); opens in the same tab. */
+  login: NavLink;
   switchHref: string;
   switchLabel: string;
   switchTo: string;
@@ -55,7 +55,7 @@ export function Header({
   homeHref,
   links,
   cta,
-  merchantLogin,
+  login,
   switchHref,
   switchLabel,
   switchTo,
@@ -126,8 +126,8 @@ export function Header({
             {switchTo}
           </Link>
           <span className="hidden md:block">
-            <NavAnchor href={merchantLogin.href} className={buttonClass("secondary", "md", "whitespace-nowrap")}>
-              {merchantLogin.label}
+            <NavAnchor href={login.href} className={buttonClass("secondary", "md", "whitespace-nowrap")}>
+              {login.label}
             </NavAnchor>
           </span>
           <span className="hidden sm:block">
@@ -164,8 +164,8 @@ export function Header({
               </li>
             ))}
             <li className="pt-2 md:hidden">
-              <NavAnchor href={merchantLogin.href} onClick={() => setOpen(false)} className={buttonClass("secondary", "lg", "w-full")}>
-                {merchantLogin.label}
+              <NavAnchor href={login.href} onClick={() => setOpen(false)} className={buttonClass("secondary", "lg", "w-full")}>
+                {login.label}
               </NavAnchor>
             </li>
             <li className="pt-2 sm:hidden">

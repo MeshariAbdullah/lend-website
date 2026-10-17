@@ -106,21 +106,38 @@ for (const l of locales) {
       await expect(page.locator("#top")).toBeVisible();
     });
 
-    test("merchant login links point at the business portal in the same tab", async ({ page }) => {
+    test("login, get-started and merchant-portal links point at the production app and portal", async ({ page }) => {
       await page.goto(l.home);
+      const app = "https://app.lend.sa/";
+      const register = "https://app.lend.sa/auth/register";
       const portal = "https://business.lend.sa";
-      const label = l.code === "ar" ? "دخول التجار" : "Merchant Login";
+      const login = l.code === "ar" ? "تسجيل الدخول" : "Log In";
+      const start = l.code === "ar" ? "ابدأ الآن" : "Get Started";
+      const merchant = l.code === "ar" ? "دخول التجار" : "Merchant Portal";
       await openMobileMenuIfPresent(page);
-      const header = page.locator(`header a[href='${portal}']:visible`);
-      await expect(header.first()).toBeVisible();
-      await expect(header.first()).toHaveText(label);
-      for (const a of await page.locator(`a[href='${portal}']`).all()) {
-        expect(await a.getAttribute("target"), "must open in the same tab").toBeNull();
+      await expect(page.locator(`header a[href='${app}']:visible`).first()).toHaveText(login);
+      expect(await page.locator(`header a[href='${portal}']`).count(), "header must not carry the merchant-only login").toBe(0);
+      await expect(page.locator(`#top a[href='${register}']`)).toHaveText(start);
+      await expect(page.locator(`#customers a[href='${register}']`)).toHaveText(start);
+      await expect(page.locator(`#business a[href='${portal}']`)).toHaveText(merchant);
+      await expect(page.locator(`#contact a[href='${portal}']`)).toHaveText(merchant);
+      await expect(page.locator(`footer a[href='${app}']`)).toHaveText(login);
+      await expect(page.locator(`footer a[href='${portal}']`)).toHaveText(merchant);
+      for (const a of await page.locator("a[href^='http']").all()) {
+        expect(await a.getAttribute("target"), "external links open in the same tab").toBeNull();
       }
-      await expect(page.locator(`#business a[href='${portal}']`)).toHaveText(label);
-      await expect(page.locator(`#contact a[href='${portal}']`)).toHaveText(label);
       // The existing interest CTA is untouched.
       await expect(page.locator(`#business a[href='${l.home}#contact']`)).toHaveCount(1);
+    });
+
+    test("no staging or testing URLs are exposed anywhere on the site", async ({ page }) => {
+      for (const path of [l.home, l.privacy, l.terms]) {
+        await page.goto(path);
+        const hrefs = await page.$$eval("a[href]", (as) => as.map((a) => a.getAttribute("href") ?? ""));
+        for (const h of hrefs) expect(h, `staging link on ${path}`).not.toMatch(/vercel\.app/i);
+        const html = await page.content();
+        expect(html, `staging host in ${path}`).not.toContain("lendsa.vercel.app");
+      }
     });
 
     test("hero CTAs scroll to how-it-works and the business section", async ({ page }) => {

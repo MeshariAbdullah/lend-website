@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { SiteContent } from "@/content";
 import type { Locale } from "@/lib/i18n";
-import { localeHref } from "@/lib/i18n";
+import { appLoginUrl, localeHref, merchantPortalUrl } from "@/lib/i18n";
 import { Logo } from "./Logo";
 import { Container } from "./ui";
 
@@ -10,6 +10,8 @@ export function Footer({ c, locale }: { c: SiteContent; locale: Locale }) {
     { href: localeHref(locale, "/privacy"), label: c.footer.privacy },
     { href: localeHref(locale, "/terms"), label: c.footer.terms },
     { href: `${localeHref(locale)}#contact`, label: c.footer.contact },
+    { href: appLoginUrl, label: c.footer.login },
+    { href: merchantPortalUrl, label: c.footer.merchantPortal },
   ];
   return (
     <footer className="border-t border-line bg-beige">
@@ -23,7 +25,7 @@ export function Footer({ c, locale }: { c: SiteContent; locale: Locale }) {
             <ul className="flex flex-col gap-3">
               {links.map((l) => (
                 <li key={l.href}>
-                  {l.href.includes("#") ? (
+                  {l.href.includes("#") || l.href.startsWith("http") ? (
                     <a href={l.href} className="text-[15px] font-medium text-ink-body hover:text-navy hover:underline underline-offset-4">
                       {l.label}
                     </a>
