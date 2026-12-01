@@ -9,7 +9,7 @@ export function ForBusinesses({ c, locale }: { c: SiteContent; locale: Locale })
   return (
     <section id="business" aria-labelledby="business-title" className="bg-white border-y border-line py-20 lg:py-28 xl:py-32">
       <Container>
-        <div className="grid gap-12 lg:grid-cols-[380px_1fr] lg:items-start lg:gap-16 xl:grid-cols-[420px_1fr]">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[380px_1fr] lg:items-start lg:gap-16 xl:grid-cols-[420px_1fr]">
           <div className="order-2 mx-auto w-full max-w-[380px] lg:order-1 lg:sticky lg:top-28">
             <DashboardCard c={c} />
           </div>

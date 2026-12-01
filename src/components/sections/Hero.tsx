@@ -1,6 +1,6 @@
 import type { SiteContent } from "@/content";
 import type { Locale } from "@/lib/i18n";
-import { appRegisterUrl, localeHref } from "@/lib/i18n";
+import { appRegisterUrl, localeHref, merchantPortalUrl } from "@/lib/i18n";
 import { Icon } from "../Icon";
 import { LogoMark } from "../Logo";
 import { OfferScreen } from "../mockups/OfferScreen";
@@ -19,7 +19,7 @@ export function Hero({ c, locale }: { c: SiteContent; locale: Locale }) {
             size={720}
             className="pointer-events-none absolute -top-40 -end-56 opacity-[0.06] hidden lg:block"
           />
-          <div className="relative grid gap-12 px-5 pb-10 pt-14 sm:px-10 sm:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-10 lg:px-16 lg:pb-16 lg:pt-20 xl:px-20 xl:pt-24 xl:pb-20">
+          <div className="relative grid grid-cols-1 gap-12 px-5 pb-10 pt-14 sm:px-10 sm:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-10 lg:px-16 lg:pb-16 lg:pt-20 xl:px-20 xl:pt-24 xl:pb-20">
             <div className="max-w-[640px]">
               <p className="eyebrow text-on-navy-green">{c.hero.eyebrow}</p>
               <h1
@@ -31,21 +31,32 @@ export function Hero({ c, locale }: { c: SiteContent; locale: Locale }) {
                 <span className="text-green">{c.brand.tagline2}</span>
               </h1>
               <p className="mt-6 max-w-[560px] text-[1.0625rem] leading-body text-on-navy-muted sm:text-lg">{c.hero.supporting}</p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                <ButtonLink href={appRegisterUrl} variant="green" size="lg">
+              {/* Primary: customer app. Secondary, side by side: merchant portal. */}
+              <div className="mt-8 grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+                <ButtonLink
+                  href={appRegisterUrl}
+                  variant="green"
+                  size="lg"
+                  className="whitespace-nowrap max-[399px]:px-2.5 max-[399px]:text-[15px]"
+                >
                   {c.hero.getStarted}
-                  <Icon name="arrow" size={18} mirror />
-                </ButtonLink>
-                <ButtonLink href={`${localeHref(locale)}#how`} variant="onDark" size="lg">
-                  {c.hero.primaryCta}
+                  <Icon name="arrow" size={18} mirror className="max-[399px]:hidden" />
                 </ButtonLink>
                 <ButtonLink
-                  href={`${localeHref(locale)}#business`}
-                  variant="tertiary"
+                  href={merchantPortalUrl}
+                  variant="onDark"
                   size="lg"
-                  className="text-white hover:text-on-navy-green"
+                  className="whitespace-nowrap max-[399px]:px-2.5 max-[399px]:text-[15px]"
                 >
                   {c.hero.secondaryCta}
+                </ButtonLink>
+                <ButtonLink
+                  href={`${localeHref(locale)}#how`}
+                  variant="tertiary"
+                  size="lg"
+                  className="text-white hover:text-on-navy-green min-[360px]:col-span-2"
+                >
+                  {c.hero.primaryCta}
                 </ButtonLink>
               </div>
               <p className="mt-4 text-[15px] text-on-navy-muted">{c.hero.webAccess}</p>

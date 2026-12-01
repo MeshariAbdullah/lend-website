@@ -8,7 +8,7 @@ export function ForCustomers({ c }: { c: SiteContent }) {
   return (
     <section id="customers" aria-labelledby="customers-title" className="py-20 lg:py-28 xl:py-32">
       <Container>
-        <div className="grid gap-12 lg:grid-cols-[1fr_380px] lg:items-start lg:gap-16 xl:grid-cols-[1fr_420px]">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_380px] lg:items-start lg:gap-16 xl:grid-cols-[1fr_420px]">
           <div>
             <SectionHeading eyebrow={c.customers.eyebrow} title={c.customers.title} intro={c.customers.intro} />
             <ul className="mt-10 grid gap-4 sm:grid-cols-2">

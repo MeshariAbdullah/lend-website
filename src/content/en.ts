@@ -23,6 +23,7 @@ export const en: SiteContent = {
     faq: "FAQ",
     switchLabel: "Change language",
     switchTo: "العربية",
+    switchToShort: "عربي",
     cta: "Register your business interest",
     login: "Log In",
     openMenu: "Open menu",
@@ -34,7 +35,7 @@ export const en: SiteContent = {
     supporting:
       "Lend gives every rental a clear structure: an offer you can read before you agree, a contract both sides can return to, a recorded handover, and one organized history of every rental — with a clear path if a dispute arises.",
     primaryCta: "Explore Lend",
-    secondaryCta: "For business owners",
+    secondaryCta: "For Merchants",
     getStarted: "Get Started",
     webAccess: "Access Lend directly from your browser, whether you're a customer or a merchant.",
     points: ["A documented contract for every rental", "Item condition recorded at handover", "A structured path when disputes arise"],

@@ -25,7 +25,10 @@ const buttonBase =
 const buttonSizes = {
   md: "min-h-11 px-5 text-[15px]",
   lg: "min-h-12 px-6 text-base",
+  /** Compact on phones, regular from sm up (header actions). */
+  header: "min-h-10 px-3.5 text-sm sm:min-h-11 sm:px-5 sm:text-[15px]",
 };
+type ButtonSize = keyof typeof buttonSizes;
 
 const buttonVariants: Record<ButtonVariant, string> = {
   primary: "bg-navy text-white hover:bg-navy-hover active:bg-navy-pressed",
@@ -35,7 +38,7 @@ const buttonVariants: Record<ButtonVariant, string> = {
   tertiary: "bg-transparent text-green-deep hover:underline underline-offset-4 px-2",
 };
 
-export function buttonClass(variant: ButtonVariant = "primary", size: "md" | "lg" = "md", extra = "") {
+export function buttonClass(variant: ButtonVariant = "primary", size: ButtonSize = "md", extra = "") {
   return `${buttonBase} ${buttonSizes[size]} ${buttonVariants[variant]} ${extra}`;
 }
 

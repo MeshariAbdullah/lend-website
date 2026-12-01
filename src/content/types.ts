@@ -102,6 +102,8 @@ export type SiteContent = {
     faq: string;
     switchLabel: string;
     switchTo: string;
+    /** Short form of switchTo for very narrow phones. */
+    switchToShort: string;
     cta: string;
     login: string;
     openMenu: string;

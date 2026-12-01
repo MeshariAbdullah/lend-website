@@ -46,6 +46,7 @@ type Props = {
   switchHref: string;
   switchLabel: string;
   switchTo: string;
+  switchToShort: string;
   openMenu: string;
   closeMenu: string;
   brandName: string;
@@ -59,6 +60,7 @@ export function Header({
   switchHref,
   switchLabel,
   switchTo,
+  switchToShort,
   openMenu,
   closeMenu,
   brandName,
@@ -95,9 +97,9 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-beige/95 backdrop-blur-[2px]">
-      <div className="mx-auto flex h-16 max-w-site items-center gap-4 px-5 sm:px-8 lg:h-[72px] lg:px-10">
+      <div className="mx-auto flex h-16 max-w-site items-center gap-3 px-4 sm:gap-4 sm:px-8 lg:h-[72px] lg:px-10">
         <Link href={homeHref} className="rounded-control shrink-0" aria-label={brandName}>
-          <Logo markSize={32} label={brandName} />
+          <Logo markSize={32} label={brandName} wordmarkClassName="max-[359px]:hidden" />
         </Link>
 
         <nav aria-label="Primary" className="mx-auto hidden xl:block">
@@ -115,22 +117,22 @@ export function Header({
           </ul>
         </nav>
 
-        <div className="ms-auto flex shrink-0 items-center gap-2 xl:ms-0">
+        <div className="ms-auto flex shrink-0 items-center gap-1.5 sm:gap-2 xl:ms-0">
           <Link
             href={switchHref}
             hrefLang={switchHref.startsWith("/en") ? "en" : "ar"}
             aria-label={switchLabel}
             onClick={onSwitch}
-            className="inline-flex min-h-10 items-center whitespace-nowrap rounded-full border border-control bg-white px-3.5 text-sm font-semibold text-navy transition-colors hover:border-navy"
+            className="inline-flex min-h-10 items-center whitespace-nowrap rounded-full border border-control bg-white px-3 text-sm font-semibold text-navy transition-colors hover:border-navy sm:px-3.5"
           >
-            {switchTo}
+            <span className="max-[399px]:hidden">{switchTo}</span>
+            <span className="min-[400px]:hidden">{switchToShort}</span>
           </Link>
+          {/* App entry: always visible in the sticky header, on every screen size. */}
+          <NavAnchor href={login.href} className={buttonClass("green", "header", "whitespace-nowrap")}>
+            {login.label}
+          </NavAnchor>
           <span className="hidden md:block">
-            <NavAnchor href={login.href} className={buttonClass("secondary", "md", "whitespace-nowrap")}>
-              {login.label}
-            </NavAnchor>
-          </span>
-          <span className="hidden sm:block">
             <NavAnchor href={cta.href} className={buttonClass("primary", "md", "whitespace-nowrap")}>
               {cta.label}
             </NavAnchor>
@@ -164,11 +166,6 @@ export function Header({
               </li>
             ))}
             <li className="pt-2 md:hidden">
-              <NavAnchor href={login.href} onClick={() => setOpen(false)} className={buttonClass("secondary", "lg", "w-full")}>
-                {login.label}
-              </NavAnchor>
-            </li>
-            <li className="pt-2 sm:hidden">
               <NavAnchor href={cta.href} onClick={() => setOpen(false)} className={buttonClass("primary", "lg", "w-full")}>
                 {cta.label}
               </NavAnchor>

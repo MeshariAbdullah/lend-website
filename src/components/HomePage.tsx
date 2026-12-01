@@ -36,6 +36,7 @@ export function HomePage({ locale }: { locale: Locale }) {
         switchHref={localeHref(otherLocale(locale))}
         switchLabel={c.nav.switchLabel}
         switchTo={c.nav.switchTo}
+        switchToShort={c.nav.switchToShort}
         openMenu={c.nav.openMenu}
         closeMenu={c.nav.closeMenu}
       />

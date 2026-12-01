@@ -40,15 +40,17 @@ type LogoProps = {
   markSize?: number;
   className?: string;
   label?: string;
+  /** Extra classes for the LEND wordmark (e.g. hide it on very narrow screens; the mark stays). */
+  wordmarkClassName?: string;
 };
 
-export function Logo({ variant = "primary", markSize = 32, className = "", label = "Lend" }: LogoProps) {
+export function Logo({ variant = "primary", markSize = 32, className = "", label = "Lend", wordmarkClassName = "" }: LogoProps) {
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`} role="img" aria-label={label}>
       <LogoMark size={markSize} variant={variant} />
       <span
         dir="ltr"
-        className={`font-sans font-bold tracking-[0.35em] leading-none ${variant === "onDark" ? "text-white" : "text-navy"}`}
+        className={`font-sans font-bold tracking-[0.35em] leading-none ${variant === "onDark" ? "text-white" : "text-navy"} ${wordmarkClassName}`}
         style={{ fontSize: Math.round(markSize * 0.56), marginInlineEnd: "-0.35em" }}
         aria-hidden="true"
       >

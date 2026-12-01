@@ -57,6 +57,7 @@ export function LegalPage({ kind, locale }: { kind: Kind; locale: Locale }) {
         switchHref={localeHref(otherLocale(locale), `/${kind}`)}
         switchLabel={c.nav.switchLabel}
         switchTo={c.nav.switchTo}
+        switchToShort={c.nav.switchToShort}
         openMenu={c.nav.openMenu}
         closeMenu={c.nav.closeMenu}
       />

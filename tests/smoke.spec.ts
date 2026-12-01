@@ -140,13 +140,30 @@ for (const l of locales) {
       }
     });
 
-    test("hero CTAs scroll to how-it-works and the business section", async ({ page }) => {
+    test("hero has Get Started and For Merchants side by side, plus the explore link", async ({ page }) => {
       await page.goto(l.home);
+      const start = page.locator("#top a[href='https://app.lend.sa/auth/register']");
+      const merchants = page.locator("#top a[href='https://business.lend.sa']");
+      await expect(start).toHaveText(l.code === "ar" ? "ابدأ الآن" : "Get Started");
+      await expect(merchants).toHaveText(l.code === "ar" ? "للتجار" : "For Merchants");
+      const a = await start.boundingBox();
+      const b = await merchants.boundingBox();
+      expect(a && b && Math.abs(a.y - b.y) < 4, "primary and secondary sit on the same row").toBe(true);
       await page.locator(`#top a[href='${l.home}#how']`).click();
       await expect.poll(() => isInView(page, "how")).toBe(true);
+    });
+
+    test("the app button is always visible in the sticky header, without opening the menu", async ({ page }) => {
       await page.goto(l.home);
-      await page.locator(`#top a[href='${l.home}#business']`).click();
-      await expect.poll(() => isInView(page, "business")).toBe(true);
+      const appButton = page.locator("header a[href='https://app.lend.sa/']");
+      await expect(appButton).toHaveCount(1);
+      await expect(appButton).toBeVisible();
+      await expect(appButton).toHaveText(l.code === "ar" ? "تسجيل الدخول" : "Log In");
+      await expect(page.locator("#mobile-nav")).toBeHidden();
+      expect(await appButton.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(18, 166, 126)");
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
+      await expect(appButton).toBeInViewport();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     });
 
     test("business CTA opens the interest form, closes with Escape, and returns focus", async ({ page }) => {
