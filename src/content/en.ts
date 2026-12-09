@@ -136,7 +136,7 @@ export const en: SiteContent = {
       },
       {
         q: "How does Lend document the parties to a rental?",
-        a: "Lend links each rental to the customer's account and mobile number, and shows the customer the contract data entered by the business before approval, including the parties' details and the rental terms.\n\nThis gives both sides a clear digital record of the rental, with the contract, receipt, and notes connected in one place, reducing ambiguity and making each party's rights clearer.",
+        a: "Lend links each rental to the customer's verified account, and shows the customer the contract data entered by the business before approval, including the parties' details and the rental terms.\n\nThis gives both sides a clear digital record of the rental, with the contract, receipt, and notes connected in one place, reducing ambiguity and making each party's rights clearer.",
       },
       {
         q: "Can rental businesses join Lend?",
