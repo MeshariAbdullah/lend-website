@@ -36,7 +36,7 @@ export const en: SiteContent = {
       headline: { line1: "Sell it once.", line2Before: "Rent it out ", highlight: "again and again", line2After: "." },
       body: "Your item stays yours and earns with every rental. Every rental comes with a contract that protects your rights.",
       primary: "Register your business",
-      secondary: "Merchant Portal",
+      secondary: "Merchant login",
     },
     documented: "Every rental, documented from start to finish",
     cards: [
@@ -71,7 +71,7 @@ export const en: SiteContent = {
     },
   },
   stores: {
-    chip: "Coming soon in Riyadh",
+    chip: "Coming soon to Riyadh",
     title: "Sign up and see the stores that rent through Lend.",
     body: "You'll find them all inside the app.",
     cta: "Discover stores",
@@ -88,7 +88,7 @@ export const en: SiteContent = {
       { n: "6", title: "Return the item and close the contract", body: "Hand it back to the store and you're done." },
     ],
     merchant: [
-      { n: "1", title: "Verify the customer", body: "We verify their identity before the rental." },
+      { n: "1", title: "Customer verification", body: "The customer verifies their account before renting." },
       { n: "2", title: "Prepare the rental details", body: "Item, duration and fees." },
       { n: "3", title: "Set the contract terms", body: "The terms that suit your business." },
       { n: "4", title: "Send the offer", body: "The customer receives it, reviews it and agrees." },
@@ -98,9 +98,9 @@ export const en: SiteContent = {
   },
   trust: {
     label: "Trust & privacy",
-    title: "Your data is only seen as far as it's needed.",
+    title: "Your data is shared only as far as needed.",
     items: [
-      { title: "Verified identity", body: "We verify every customer before a rental." },
+      { title: "Verified account", body: "Every customer verifies their account before renting." },
       { title: "Approval before confirmation", body: "No rental starts until the customer reviews the offer and agrees." },
       { title: "Limited sharing", body: "Your sensitive data is only shown where the contract needs it." },
       { title: "A record that isn't lost", body: "The contract, pickup and return are kept for both parties." },
@@ -116,7 +116,7 @@ export const en: SiteContent = {
       },
       {
         q: "Is Lend a rental marketplace?",
-        a: "No. Lend does not list products and does not rent anything itself. The customer deals directly with the business; Lend structures and documents the rental.",
+        a: "No. Lend doesn't sell or rent anything itself. Stores do the renting, and you'll find them inside the app. The contract is between you and the store; Lend organizes the rental and documents it.",
       },
       {
         q: "Who creates the rental contract?",
@@ -148,7 +148,7 @@ export const en: SiteContent = {
     title: "Your item stays yours, and every rental has a contract.",
     body: "Register your business and start renting out.",
     register: "Register your business",
-    merchantPortal: "Merchant Portal",
+    merchantPortal: "Merchant login",
     form: {
       title: "Register your business interest",
       intro: "Tell us about your business and the Lend partnerships team will get in touch.",

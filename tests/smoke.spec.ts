@@ -41,7 +41,7 @@ const locales = [
     stores: "Discover stores",
     appLogin: "Open the app",
     register: "Register your business",
-    portal: "Merchant Portal",
+    portal: "Merchant login",
   },
 ] as const;
 
