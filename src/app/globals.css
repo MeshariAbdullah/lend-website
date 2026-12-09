@@ -34,6 +34,25 @@
   --color-control: #d9dce6;
   --color-focus: #bfe8db;
 
+  /* Homepage design (approved): supporting tones */
+  --color-ink-on-green: #10203f;
+  --color-navy-raised: #243463;
+  --color-navy-rule: #36457a;
+  --color-hero-muted: #d5dae6;
+  --color-mint: #3fd0a6;
+  --color-label: #0b7a5c;
+  --color-body: #4a5468;
+  --color-meta: #5a6478;
+  --color-hair: #eeeee7;
+  --color-rule: #d6d6cc;
+  --color-rule-soft: #e2e2d9;
+  --color-on-navy-link: #e4e8f1;
+  --color-on-navy-faint: #c3c9d9;
+  --color-green-hover: #0f9a74;
+
+  /* Motion: strong ease-out for UI (press, toggle, swap) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
   /* Radius: controls 10 · cards 14 · panels 20 · phone screens 28 · chips pill */
   --radius-control: 10px;
   --radius-card: 14px;
@@ -109,7 +128,53 @@
   }
 }
 
+@layer base {
+  /* Phones: no grey tap flash, no 300ms double-tap wait on controls. */
+  a,
+  button,
+  summary {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /* No single word stranded on the last line of a paragraph or step title. */
+  p,
+  li {
+    text-wrap: pretty;
+  }
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
 @layer components {
+  /* Pill buttons from the homepage design: press feedback only, no decoration. */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    font-weight: 600;
+    white-space: nowrap;
+    user-select: none;
+    -webkit-touch-callout: none;
+    transition:
+      transform 140ms var(--ease-out),
+      background-color 160ms ease,
+      color 160ms ease,
+      border-color 160ms ease;
+  }
+  .pill:active {
+    transform: scale(0.97);
+  }
+
+  /* Content swapped by the renter / merchant switch. */
+  .aud-swap {
+    animation: aud-in 220ms var(--ease-out) both;
+  }
+
   /* Numbers, IDs and phone digits stay Latin and left-to-right (DS RTL rule). */
   .num {
     direction: ltr;
@@ -173,5 +238,40 @@
   }
   details.faq[open] .faq-icon {
     transform: rotate(45deg);
+  }
+}
+
+@keyframes aud-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes aud-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill {
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      border-color 160ms ease;
+  }
+  .pill:active {
+    transform: none;
+  }
+  .aud-swap {
+    animation-name: aud-fade;
   }
 }

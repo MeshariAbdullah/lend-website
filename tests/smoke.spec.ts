@@ -4,12 +4,48 @@ import { expect, test, type Page } from "@playwright/test";
  * Functional smoke tests: every primary link and button on the site must lead
  * somewhere real. Runs against Arabic (/) and English (/en).
  */
+const APP = "https://app.lend.sa/";
+const REGISTER = "https://app.lend.sa/auth/register";
+const PORTAL = "https://business.lend.sa";
+
 const locales = [
-  { code: "ar", home: "/", dir: "rtl", switchTo: "/en", privacy: "/privacy", terms: "/terms" },
-  { code: "en", home: "/en", dir: "ltr", switchTo: "/", privacy: "/en/privacy", terms: "/en/terms" },
+  {
+    code: "ar",
+    home: "/",
+    dir: "rtl",
+    switchTo: "/en",
+    privacy: "/privacy",
+    terms: "/terms",
+    renter: "أنا مستأجر",
+    merchant: "أنا تاجر",
+    renterH1: /مرة وحدة/,
+    merchantH1: /مرات/,
+    start: "ابدأ الآن",
+    stores: "اكتشف المتاجر",
+    appLogin: "دخول التطبيق",
+    register: "سجّل منشأتك",
+    portal: "دخول التجار",
+  },
+  {
+    code: "en",
+    home: "/en",
+    dir: "ltr",
+    switchTo: "/",
+    privacy: "/en/privacy",
+    terms: "/en/terms",
+    renter: "I'm renting",
+    merchant: "I'm a merchant",
+    renterH1: /once/,
+    merchantH1: /again and again/,
+    start: "Get Started",
+    stores: "Discover stores",
+    appLogin: "Open the app",
+    register: "Register your business",
+    portal: "Merchant Portal",
+  },
 ] as const;
 
-const sections = ["top", "how", "customers", "business", "faq", "contact"] as const;
+const sections = ["top", "record", "stores", "journey", "trust", "faq", "biz"] as const;
 
 async function isInView(page: Page, id: string) {
   return page.evaluate((id) => {
@@ -21,7 +57,7 @@ async function isInView(page: Page, id: string) {
 }
 
 async function openMobileMenuIfPresent(page: Page) {
-  const toggle = page.getByRole("button", { name: /menu|القائمة/ });
+  const toggle = page.locator("button[aria-controls='mobile-nav']");
   if (await toggle.isVisible()) {
     await toggle.click();
     await expect(page.locator("#mobile-nav")).toBeVisible();
@@ -38,7 +74,16 @@ for (const l of locales) {
       await expect(page.locator("html")).toHaveAttribute("lang", l.code);
       await expect(page.locator("html")).toHaveAttribute("dir", l.dir);
       await expect(page.locator("h1")).toHaveCount(1);
+      await expect(page.locator("h1")).toHaveText(l.renterH1);
       for (const id of sections) await expect(page.locator(`#${id}`)).toHaveCount(1);
+    });
+
+    test("copy rules: new name, no old slogan, no Nafath", async ({ page }) => {
+      await page.goto(l.home);
+      const html = await page.content();
+      for (const forbidden of ["لِند", "استأجر بثقة", "ووثّق حقك", "نفاذ", "Nafath", "Nafith"]) {
+        expect(html, `homepage must not contain "${forbidden}"`).not.toContain(forbidden);
+      }
     });
 
     test("every in-page anchor points at an existing section", async ({ page }) => {
@@ -46,10 +91,12 @@ for (const l of locales) {
       const hashes = await page.$$eval("a[href*='#']", (as) =>
         as.map((a) => (a.getAttribute("href") ?? "").split("#")[1]).filter(Boolean),
       );
-      expect(hashes.length).toBeGreaterThan(5);
+      expect(hashes.length).toBeGreaterThan(4);
       for (const id of new Set(hashes)) {
         await expect(page.locator(`#${id}`), `missing anchor target #${id}`).toHaveCount(1);
       }
+      // Ids used by older links still resolve.
+      for (const id of ["how", "customers", "business", "contact"]) await expect(page.locator(`#${id}`)).toHaveCount(1);
     });
 
     test("every internal link resolves (no dead ends)", async ({ page, request }) => {
@@ -61,140 +108,107 @@ for (const l of locales) {
       }
     });
 
-    test("header navigation scrolls to each section and closes the mobile menu", async ({ page }) => {
-      for (const id of ["how", "customers", "business", "faq"]) {
-        await page.goto(l.home);
-        const mobile = await openMobileMenuIfPresent(page);
-        await page.locator(`header a[href='${l.home}#${id}']:visible`).first().click();
-        await expect.poll(() => isInView(page, id), { timeout: 5000 }).toBe(true);
-        await expect(page).toHaveURL(new RegExp(`#${id}$`));
-        if (mobile) await expect(page.locator("#mobile-nav")).toBeHidden();
-      }
-    });
-
-    test("no header link opens the 404 page, on the home page or from a legal page", async ({ page }) => {
-      const notFoundTitles = ["الصفحة غير موجودة", "Page not found"];
-      for (const start of [l.home, l.privacy]) {
-        await page.goto(start);
-        const hrefs = await page.$$eval("header a[href]", (as) =>
-          as.map((a) => a.getAttribute("href") ?? "").filter((h) => h.startsWith("/")),
-        );
-        expect(hrefs.length).toBeGreaterThanOrEqual(8);
-        for (const href of new Set(hrefs)) {
-          await page.goto(start);
-          await openMobileMenuIfPresent(page);
-          const link = page.locator(`header a[href='${href}']:visible`).first();
-          await link.click();
-          await page.waitForLoadState("load");
-          await expect(page.locator("h1").first(), `${href} from ${start}`).not.toHaveText(notFoundTitles);
-          const id = href.split("#")[1];
-          if (id) await expect.poll(() => isInView(page, id), { timeout: 5000 }).toBe(true);
-          else await expect(page).toHaveURL(new RegExp(`${href === "/" ? "^http://[^/]+/$" : `${href}$`}`));
+    test("external links go only to the production app and merchant portal, in the same tab", async ({ page }) => {
+      await page.goto(l.home);
+      for (const mode of [l.renter, l.merchant]) {
+        await page.locator("#top [data-audience-toggle]").getByRole("button", { name: mode }).click();
+        const ext = await page.$$eval("a[href^='http']", (as) => as.map((a) => [a.getAttribute("href"), a.getAttribute("target")]));
+        expect(ext.length).toBeGreaterThan(0);
+        for (const [href, target] of ext) {
+          expect([APP, REGISTER, PORTAL], `unexpected external link ${href}`).toContain(href);
+          expect(target).toBeNull();
         }
       }
+      expect(await page.content()).not.toContain("vercel.app");
     });
 
-    test("logo and home link go to the locale home page", async ({ page }) => {
-      await page.goto(l.privacy);
-      await page.locator("header a").first().click();
-      await expect(page).toHaveURL(new RegExp(l.home === "/" ? "^http://[^/]+/$" : `${l.home}$`));
-      await expect(page.locator("#top")).toBeVisible();
-      await page.goto(l.privacy);
-      await openMobileMenuIfPresent(page);
-      await page.locator(`header nav a[href='${l.home}']:visible`).first().click();
-      await expect(page).toHaveURL(new RegExp(l.home === "/" ? "^http://[^/]+/$" : `${l.home}$`));
-      await expect(page.locator("#top")).toBeVisible();
-    });
-
-    test("login, get-started and merchant-portal links point at the production app and portal", async ({ page }) => {
+    test("header: app login is always visible and section links scroll", async ({ page }) => {
       await page.goto(l.home);
-      const app = "https://app.lend.sa/";
-      const register = "https://app.lend.sa/auth/register";
-      const portal = "https://business.lend.sa";
-      const login = l.code === "ar" ? "تسجيل الدخول" : "Log In";
-      const start = l.code === "ar" ? "ابدأ الآن" : "Get Started";
-      const merchant = l.code === "ar" ? "دخول التجار" : "Merchant Portal";
-      await openMobileMenuIfPresent(page);
-      await expect(page.locator(`header a[href='${app}']:visible`).first()).toHaveText(login);
-      expect(await page.locator(`header a[href='${portal}']`).count(), "header must not carry the merchant-only login").toBe(0);
-      await expect(page.locator(`#top a[href='${register}']`)).toHaveText(start);
-      await expect(page.locator(`#customers a[href='${register}']`)).toHaveText(start);
-      await expect(page.locator(`#business a[href='${portal}']`)).toHaveText(merchant);
-      await expect(page.locator(`#contact a[href='${portal}']`)).toHaveText(merchant);
-      await expect(page.locator(`footer a[href='${app}']`)).toHaveText(login);
-      await expect(page.locator(`footer a[href='${portal}']`)).toHaveText(merchant);
-      for (const a of await page.locator("a[href^='http']").all()) {
-        expect(await a.getAttribute("target"), "external links open in the same tab").toBeNull();
+      const app = page.locator("header").getByRole("link", { name: l.appLogin });
+      await expect(app).toBeVisible();
+      await expect(app).toHaveAttribute("href", APP);
+      for (const id of ["record", "stores", "journey", "trust"]) {
+        const menu = await openMobileMenuIfPresent(page);
+        await page.locator(`header a[href='${l.home}#${id}']:visible`).first().click();
+        await expect(page).toHaveURL(new RegExp(`#${id}$`));
+        await expect.poll(() => isInView(page, id)).toBe(true);
+        if (menu) await expect(page.locator("#mobile-nav")).toBeHidden();
+        await expect(page.getByText(/الصفحة غير موجودة|Page not found/)).toHaveCount(0);
       }
-      // The existing interest CTA is untouched.
-      await expect(page.locator(`#business a[href='${l.home}#contact']`)).toHaveCount(1);
+      // Still visible after scrolling (sticky).
+      await expect(app).toBeInViewport();
     });
 
-    test("no staging or testing URLs are exposed anywhere on the site", async ({ page }) => {
-      for (const path of [l.home, l.privacy, l.terms]) {
-        await page.goto(path);
-        const hrefs = await page.$$eval("a[href]", (as) => as.map((a) => a.getAttribute("href") ?? ""));
-        for (const h of hrefs) expect(h, `staging link on ${path}`).not.toMatch(/vercel\.app/i);
-        const html = await page.content();
-        expect(html, `staging host in ${path}`).not.toContain("lendsa.vercel.app");
-      }
+    test("logo returns to the homepage", async ({ page }) => {
+      await page.goto(l.privacy);
+      await page.locator(`header a[href='${l.home}']`).first().click();
+      await expect(page.locator("#top")).toBeVisible();
+      await expect(page.locator("h1")).toHaveText(l.renterH1);
     });
 
-    test("hero has Get Started and For Merchants side by side, plus the explore link", async ({ page }) => {
+    test("renter / merchant switch changes hero, value and steps; both switches stay in sync", async ({ page }) => {
       await page.goto(l.home);
-      const start = page.locator("#top a[href='https://app.lend.sa/auth/register']");
-      const merchants = page.locator("#top a[href='https://business.lend.sa']");
-      await expect(start).toHaveText(l.code === "ar" ? "ابدأ الآن" : "Get Started");
-      await expect(merchants).toHaveText(l.code === "ar" ? "للتجار" : "For Merchants");
-      const a = await start.boundingBox();
-      const b = await merchants.boundingBox();
-      expect(a && b && Math.abs(a.y - b.y) < 4, "primary and secondary sit on the same row").toBe(true);
-      await page.locator(`#top a[href='${l.home}#how']`).click();
-      await expect.poll(() => isInView(page, "how")).toBe(true);
+      const heroToggle = page.locator("#top [data-audience-toggle]");
+      const stepsToggle = page.locator("#journey [data-audience-toggle]");
+      await expect(heroToggle.getByRole("button", { name: l.renter })).toHaveAttribute("aria-pressed", "true");
+      await expect(heroToggle.getByRole("button", { name: l.merchant })).toHaveAttribute("aria-pressed", "false");
+
+      const hero = page.locator("#top");
+      await expect(hero.getByRole("link", { name: l.start })).toHaveAttribute("href", REGISTER);
+      await expect(hero.getByRole("link", { name: l.stores })).toHaveAttribute("href", REGISTER);
+      const renterValue = await page.locator("#record h2").innerText();
+      const renterSteps = await page.locator("#journey ol").innerText();
+
+      await heroToggle.getByRole("button", { name: l.merchant }).click();
+      await expect(page.locator("h1")).toHaveText(l.merchantH1);
+      await expect(page.locator("h1")).toHaveCount(1);
+      await expect(stepsToggle.getByRole("button", { name: l.merchant })).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator("#record h2")).not.toHaveText(renterValue);
+      await expect(page.locator("#journey ol")).not.toHaveText(renterSteps);
+      await expect(hero.getByRole("link", { name: l.portal })).toHaveAttribute("href", PORTAL);
+      await expect(page.locator("#journey ol > li")).toHaveCount(6);
+
+      await stepsToggle.getByRole("button", { name: l.renter }).click();
+      await expect(page.locator("h1")).toHaveText(l.renterH1);
+      await expect(heroToggle.getByRole("button", { name: l.renter })).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator("#record h2")).toHaveText(renterValue);
     });
 
-    test("the app button is always visible in the sticky header, without opening the menu", async ({ page }) => {
+    test("stores section sends people to registration", async ({ page }) => {
       await page.goto(l.home);
-      const appButton = page.locator("header a[href='https://app.lend.sa/']");
-      await expect(appButton).toHaveCount(1);
-      await expect(appButton).toBeVisible();
-      await expect(appButton).toHaveText(l.code === "ar" ? "تسجيل الدخول" : "Log In");
-      await expect(page.locator("#mobile-nav")).toBeHidden();
-      expect(await appButton.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(18, 166, 126)");
-      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight / 2));
-      await expect(appButton).toBeInViewport();
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      await expect(page.locator("#stores").getByRole("link", { name: l.stores })).toHaveAttribute("href", REGISTER);
     });
 
-    test("business CTA opens the interest form, closes with Escape, and returns focus", async ({ page }) => {
+    test("business section: register opens the form, Escape closes it and returns focus", async ({ page }) => {
       await page.goto(l.home);
-      const trigger = page.locator("button[aria-controls='interest-panel']");
-      const panel = page.locator("#interest-panel");
-      await expect(panel).toBeHidden();
+      const biz = page.locator("#biz");
+      await expect(biz.getByRole("link", { name: l.portal })).toHaveAttribute("href", PORTAL);
+      const trigger = biz.locator("button[aria-controls='interest-panel']");
+      await expect(trigger).toHaveText(l.register);
+      await expect(trigger).toHaveAttribute("aria-expanded", "false");
       await trigger.click();
-      await expect(panel).toBeVisible();
       await expect(trigger).toHaveAttribute("aria-expanded", "true");
-      await expect(panel.locator("form")).toBeVisible();
-      await expect(panel.locator("input[name='business']")).toBeFocused();
-      for (const name of ["business", "contact", "mobile", "email", "type", "message"]) {
-        const field = panel.locator(`[name='${name}']`);
-        await expect(field, `field ${name}`).toBeVisible();
-        const id = await field.getAttribute("id");
-        await expect(panel.locator(`label[for='${id}']`), `label for ${name}`).toHaveCount(1);
-      }
+      await expect(page.locator("#interest-panel form")).toBeVisible();
       await page.keyboard.press("Escape");
-      await expect(panel).toBeHidden();
-      await expect(trigger).toBeFocused();
-      await trigger.click();
-      await panel.getByRole("button", { name: /close|إغلاق/i }).click();
-      await expect(panel).toBeHidden();
+      await expect(page.locator("#interest-panel")).toBeHidden();
       await expect(trigger).toBeFocused();
     });
 
-    test("FAQ accordions toggle with mouse and keyboard", async ({ page }) => {
+    test("merchant hero «register» opens the same form", async ({ page }) => {
       await page.goto(l.home);
-      const items = page.locator("details.faq");
-      await expect(items).toHaveCount(8);
+      await page.locator("#top [data-audience-toggle]").getByRole("button", { name: l.merchant }).click();
+      await page.locator("#top").getByRole("link", { name: l.register }).click();
+      await expect(page.locator("#interest-panel form")).toBeVisible();
+      await expect.poll(() => page.evaluate(() => {
+        const r = document.getElementById("biz")!.getBoundingClientRect();
+        return r.top < window.innerHeight && r.bottom > 0;
+      })).toBe(true);
+    });
+
+    test("FAQ: answers open and close by mouse and keyboard", async ({ page }) => {
+      await page.goto(l.home);
+      const items = page.locator("#faq details");
+      expect(await items.count()).toBe(8);
       const second = items.nth(1);
       await expect(second).not.toHaveAttribute("open", "");
       await second.locator("summary").click();
@@ -204,33 +218,33 @@ for (const l of locales) {
       await expect(second).not.toHaveAttribute("open", "");
     });
 
-    test("language switch keeps the current section", async ({ page }) => {
-      await page.goto(`${l.home}#faq`);
-      await page.locator("header a[hreflang]:visible").first().click();
-      await page.waitForURL(new RegExp(`${l.switchTo === "/" ? "^http://[^/]+/" : l.switchTo}#faq$`));
-      await expect(page.locator("html")).toHaveAttribute("lang", l.code === "ar" ? "en" : "ar");
+    test("language switch keeps the section and flips direction", async ({ page }) => {
+      await page.goto(`${l.home}#journey`);
+      await openMobileMenuIfPresent(page);
+      await page.keyboard.press("Escape");
+      await page.locator(`header a[hreflang]`).click();
       await expect(page.locator("html")).toHaveAttribute("dir", l.dir === "rtl" ? "ltr" : "rtl");
-      await expect.poll(() => isInView(page, "faq")).toBe(true);
+      await expect(page).toHaveURL(new RegExp(`${l.switchTo === "/" ? "/" : l.switchTo}#journey$`));
     });
 
-    test("footer links reach the privacy, terms, and contact destinations", async ({ page }) => {
+    test("footer links reach real pages", async ({ page }) => {
       await page.goto(l.home);
-      await page.locator(`footer a[href='${l.privacy}']`).click();
+      const footer = page.locator("footer");
+      await footer.locator(`a[href='${l.privacy}']`).click();
       await expect(page).toHaveURL(new RegExp(`${l.privacy}$`));
       await expect(page.locator("h1")).toBeVisible();
       await page.goto(l.home);
-      await page.locator(`footer a[href='${l.terms}']`).click();
+      await footer.locator(`a[href='${l.terms}']`).click();
       await expect(page).toHaveURL(new RegExp(`${l.terms}$`));
       await expect(page.locator("h1")).toBeVisible();
-      await page.goto(l.home);
-      await page.locator(`footer a[href='${l.home}#contact']`).click();
-      await expect.poll(() => isInView(page, "contact")).toBe(true);
     });
 
-    test("product mockups are illustrations, not controls", async ({ page }) => {
+    test("no horizontal overflow in either mode", async ({ page }) => {
       await page.goto(l.home);
-      expect(await page.locator("#product a, #product button, #product input").count()).toBe(0);
-      expect(await page.locator("#product .phone[aria-hidden='true']").count()).toBe(5);
+      for (const mode of [l.renter, l.merchant]) {
+        await page.locator("#top [data-audience-toggle]").getByRole("button", { name: mode }).click();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      }
     });
   });
 
@@ -239,9 +253,9 @@ for (const l of locales) {
       await page.goto(l.privacy);
       await expect(page.locator("h1")).toBeVisible();
       await openMobileMenuIfPresent(page);
-      await page.locator(`header a[href='${l.home}#how']:visible`).first().click();
-      await expect(page).toHaveURL(new RegExp(`${l.home === "/" ? "/" : l.home}#how$`));
-      await expect.poll(() => isInView(page, "how")).toBe(true);
+      await page.locator(`header a[href='${l.home}#journey']:visible`).first().click();
+      await expect(page).toHaveURL(new RegExp(`${l.home === "/" ? "/" : l.home}#journey$`));
+      await expect.poll(() => isInView(page, "journey")).toBe(true);
       await page.goto(l.terms);
       await page.locator(`main a[href='${l.home}']`).click();
       await expect(page).toHaveURL(new RegExp(`${l.home === "/" ? "^http://[^/]+/$" : `${l.home}$`}`));

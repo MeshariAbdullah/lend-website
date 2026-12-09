@@ -1,57 +1,57 @@
-import { Footer } from "@/components/Footer";
-import { Header } from "@/components/Header";
-import { BusinessCta } from "@/components/sections/BusinessCta";
-import { Faq } from "@/components/sections/Faq";
-import { ForBusinesses } from "@/components/sections/ForBusinesses";
-import { ForCustomers } from "@/components/sections/ForCustomers";
-import { Hero } from "@/components/sections/Hero";
-import { HowItWorks } from "@/components/sections/HowItWorks";
-import { ProductExperience } from "@/components/sections/ProductExperience";
-import { Trust } from "@/components/sections/Trust";
-import { WhyLend } from "@/components/sections/WhyLend";
-import { getContent } from "@/content";
+import { Header, type NavLink } from "@/components/Header";
+import { AudienceProvider } from "@/components/home/Audience";
+import { BizSection } from "@/components/home/BizSection";
+import { FaqSection, HeroSection, JourneySection, StoresSection, TrustSection, ValueSection } from "@/components/home/Sections";
+import { getContent, type SiteContent } from "@/content";
 import { appLoginUrl, localeHref, otherLocale, type Locale } from "@/lib/i18n";
 
-/** The single-page marketing site. Section ids are the nav targets. */
+/** The four header links from the design, as same-page (or home-page) anchors. */
+export function siteNavLinks(c: SiteContent, locale: Locale): NavLink[] {
+  const home = localeHref(locale);
+  return [
+    { href: `${home}#record`, label: c.nav.record },
+    { href: `${home}#stores`, label: c.nav.stores },
+    { href: `${home}#journey`, label: c.nav.journey },
+    { href: `${home}#trust`, label: c.nav.trust },
+  ];
+}
+
+export function SiteHeader({ c, locale, switchPath = "/" }: { c: SiteContent; locale: Locale; switchPath?: string }) {
+  return (
+    <Header
+      homeHref={localeHref(locale)}
+      homeLabel={c.nav.homeLabel}
+      brandName={c.brand.name}
+      links={siteNavLinks(c, locale)}
+      appLogin={{ href: appLoginUrl, label: c.nav.appLogin }}
+      switchHref={localeHref(otherLocale(locale), switchPath)}
+      switchLabel={c.nav.switchLabel}
+      switchTo={c.nav.switchTo}
+      switchToShort={c.nav.switchToShort}
+      openMenu={c.nav.openMenu}
+      closeMenu={c.nav.closeMenu}
+    />
+  );
+}
+
+/** The single-page marketing site, built from the approved homepage design. */
 export function HomePage({ locale }: { locale: Locale }) {
   const c = getContent(locale);
-  const home = localeHref(locale);
-  // Same-page fragment links: plain anchors, never client-side route navigations.
-  const anchor = (id: string) => `${home}#${id}`;
-
   return (
-    <>
-      <Header
-        homeHref={home}
-        brandName={c.brand.name}
-        links={[
-          { href: home, label: c.nav.home },
-          { href: anchor("how"), label: c.nav.how },
-          { href: anchor("customers"), label: c.nav.customers },
-          { href: anchor("business"), label: c.nav.business },
-          { href: anchor("faq"), label: c.nav.faq },
-        ]}
-        cta={{ href: anchor("contact"), label: c.nav.cta }}
-        login={{ href: appLoginUrl, label: c.nav.login }}
-        switchHref={localeHref(otherLocale(locale))}
-        switchLabel={c.nav.switchLabel}
-        switchTo={c.nav.switchTo}
-        switchToShort={c.nav.switchToShort}
-        openMenu={c.nav.openMenu}
-        closeMenu={c.nav.closeMenu}
-      />
-      <main id="main" className="flex-1">
-        <Hero c={c} locale={locale} />
-        <WhyLend c={c} />
-        <HowItWorks c={c} />
-        <ForCustomers c={c} />
-        <ForBusinesses c={c} locale={locale} />
-        <ProductExperience c={c} />
-        <Trust c={c} />
-        <Faq c={c} />
-        <BusinessCta c={c} locale={locale} />
+    <AudienceProvider>
+      <SiteHeader c={c} locale={locale} />
+      <main id="main" className="flex-1 pt-2 sm:pt-4">
+        {/* Older links to the previous section ids still land on the right place. */}
+        <span id="how" aria-hidden="true" />
+        <HeroSection c={c} locale={locale} />
+        <span id="customers" aria-hidden="true" />
+        <ValueSection c={c} />
+        <StoresSection c={c} />
+        <JourneySection c={c} />
+        <TrustSection c={c} />
+        <FaqSection c={c} />
       </main>
-      <Footer c={c} locale={locale} />
-    </>
+      <BizSection c={c} locale={locale} />
+    </AudienceProvider>
   );
 }

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Footer } from "@/components/Footer";
-import { Header } from "@/components/Header";
+import { SiteHeader } from "@/components/HomePage";
+import { SiteFooter } from "@/components/home/BizSection";
 import { Icon } from "@/components/Icon";
 import { Container, buttonClass } from "@/components/ui";
 import { getContent } from "@/content";
-import { appLoginUrl, localeHref, otherLocale, type Locale } from "@/lib/i18n";
+import { localeHref, type Locale } from "@/lib/i18n";
 
 type Kind = "privacy" | "terms";
 
@@ -42,25 +42,7 @@ export function LegalPage({ kind, locale }: { kind: Kind; locale: Locale }) {
 
   return (
     <>
-      <Header
-        homeHref={home}
-        brandName={c.brand.name}
-        links={[
-          { href: home, label: c.nav.home },
-          { href: `${home}#how`, label: c.nav.how },
-          { href: `${home}#customers`, label: c.nav.customers },
-          { href: `${home}#business`, label: c.nav.business },
-          { href: `${home}#faq`, label: c.nav.faq },
-        ]}
-        cta={{ href: `${home}#contact`, label: c.nav.cta }}
-        login={{ href: appLoginUrl, label: c.nav.login }}
-        switchHref={localeHref(otherLocale(locale), `/${kind}`)}
-        switchLabel={c.nav.switchLabel}
-        switchTo={c.nav.switchTo}
-        switchToShort={c.nav.switchToShort}
-        openMenu={c.nav.openMenu}
-        closeMenu={c.nav.closeMenu}
-      />
+      <SiteHeader c={c} locale={locale} switchPath={`/${kind}`} />
       <main id="main" className="flex-1">
         <Container className="py-12 sm:py-16 lg:py-20">
           <div className="lg:grid lg:grid-cols-[240px_minmax(0,720px)] lg:justify-center lg:gap-16 xl:grid-cols-[260px_minmax(0,760px)]">
@@ -158,7 +140,7 @@ export function LegalPage({ kind, locale }: { kind: Kind; locale: Locale }) {
           </div>
         </Container>
       </main>
-      <Footer c={c} locale={locale} />
+      <SiteFooter c={c} locale={locale} />
     </>
   );
 }
